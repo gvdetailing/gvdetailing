@@ -4,6 +4,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>G.V. Detailing — Configuratore Preventivi</title>
+    <!-- Open Graph / Anteprima link per WhatsApp, Instagram e Social -->
+    <meta name="description" content="Configura il trattamento per la tua auto o trattore con G.V. Detailing (Moglia, MN e domicilio). Lucidatura, sigillante, coating ceramico, PPF e igienizzazione interni.">
+    <meta property="og:type" content="website">
+    <meta property="og:title" content="G.V. Detailing — Configuratore Preventivi">
+    <meta property="og:description" content="Scegli mezzo e trattamenti in pochi secondi e invia la richiesta su WhatsApp. Moglia (MN) • Servizio a domicilio.">
+    <meta property="og:url" content="https://gvdetailing.github.io/gvdetailing/">
+    <meta property="og:image" content="https://gvdetailing.github.io/gvdetailing/logo.jpeg">
+    <meta name="theme-color" content="#0f2922">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -51,7 +59,7 @@
         <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-11 h-11 rounded-2xl bg-forest-900 border border-gold-500/40 overflow-hidden flex items-center justify-center shrink-0">
-                    <img id="brand-logo-img" src="logo.jpg" alt="G.V. Detailing"
+                    <img id="brand-logo-img" src="logo.jpeg" alt="G.V. Detailing"
                          class="w-full h-full object-cover"
                          onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');">
                     <span id="logo-fallback" class="hidden font-serif font-bold text-gold-400 text-sm">GV</span>
@@ -217,6 +225,36 @@
             </div>
         </aside>
     </main>
+
+    <!-- Footer completo con contatti rapidi -->
+    <footer class="mt-12 border-t border-gold-500/20 bg-forest-950/90">
+        <div class="max-w-6xl mx-auto px-4 py-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div class="flex items-center gap-3 text-center md:text-left">
+                <div class="w-10 h-10 rounded-xl bg-forest-900 border border-gold-500/40 overflow-hidden flex items-center justify-center shrink-0">
+                    <img src="logo.jpeg" alt="G.V. Detailing" class="w-full h-full object-cover" onerror="this.style.display='none';">
+                </div>
+                <div>
+                    <p class="font-serif font-bold text-white text-sm">G.V. Detailing — Giorgio Vicenzi</p>
+                    <p class="text-xs text-gray-400">Moglia MN • Servizio a domicilio</p>
+                </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-2.5">
+                <a href="tel:+393402406415"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-forest-900 border border-gold-500/30 text-xs sm:text-sm text-gold-300 hover:bg-forest-800 transition">
+                    Chiama
+                </a>
+                <a href="https://wa.me/393402406415" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-gold-500 hover:bg-gold-400 text-forest-950 font-semibold text-xs sm:text-sm transition">
+                    WhatsApp
+                </a>
+                <a href="https://instagram.com/gvdetailing.it" target="_blank" rel="noopener noreferrer"
+                   class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/15 hover:border-gold-500/40 text-xs sm:text-sm text-gray-200 transition">
+                    Instagram
+                </a>
+            </div>
+        </div>
+    </footer>
 
     <script>
         const WHATSAPP_NUMBER = '393402406415';
