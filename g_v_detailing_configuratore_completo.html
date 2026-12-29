@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G.V. Detailing — Configuratore Preventivi</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Playfair Display', 'serif'],
+                    },
+                    colors: {
+                        forest: {
+                            950: '#071511',
+                            900: '#0f2922',
+                            800: '#173b31',
+                        },
+                        gold: {
+                            300: '#f3d88b',
+                            400: '#e5be5c',
+                            500: '#d4a63a',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background: radial-gradient(circle at top, #13332a 0%, #071511 62%);
+            color: #f3f4f6;
+            min-height: 100vh;
+        }
+        .gold-border-selected {
+            border-color: #d4a63a !important;
+            background: rgba(212, 166, 58, 0.12) !important;
+            box-shadow: 0 0 0 1px rgba(212, 166, 58, 0.35);
+        }
+    </style>
+</head>
+<body class="font-sans antialiased">
+    <!-- Header -->
+    <header class="sticky top-0 z-40 bg-forest-950/90 backdrop-blur-md border-b border-gold-500/20">
+        <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 rounded-2xl bg-forest-900 border border-gold-500/40 overflow-hidden flex items-center justify-center shrink-0">
+                    <img id="brand-logo-img" src="logo.jpg" alt="G.V. Detailing"
+                         class="w-full h-full object-cover"
+                         onerror="this.style.display='none'; document.getElementById('logo-fallback').classList.remove('hidden');">
+                    <span id="logo-fallback" class="hidden font-serif font-bold text-gold-400 text-sm">GV</span>
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-serif font-bold text-white truncate">G.V. Detailing</h1>
+                    <p id="step-indicator" class="text-xs text-gold-400 truncate">Step 1 di 6 — Tipo Mezzo</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="prevStep()" id="btn-top-back"
+                        class="px-3 py-2 rounded-xl border border-white/15 text-xs sm:text-sm text-gray-200 hover:border-gold-500/50 transition disabled:opacity-30 disabled:pointer-events-none">
+                    ← Indietro
+                </button>
+                <button type="button" onclick="resetConfig()"
+                        class="hidden sm:inline-flex px-3 py-2 rounded-xl bg-forest-900 border border-gold-500/30 text-xs text-gold-300 hover:bg-forest-800 transition">
+                    Ricomincia
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Layout Principale -->
+    <main class="max-w-6xl mx-auto px-4 py-8 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+        <!-- Colonna Configuratore -->
+        <section class="lg:col-span-8 space-y-6">
+            <!-- Barra Avanzamento -->
+            <div class="bg-forest-900/70 border border-white/10 rounded-2xl p-4">
+                <div class="flex items-center justify-between text-xs text-gray-400 mb-2">
+                    <span id="progress-label">Avanzamento configurazione</span>
+                    <span id="progress-percent" class="text-gold-400 font-semibold">17%</span>
+                </div>
+                <div class="w-full h-2 rounded-full bg-forest-950 overflow-hidden">
+                    <div id="progress-bar" class="h-full bg-gradient-to-r from-gold-500 to-gold-300 transition-all duration-300" style="width: 17%"></div>
+                </div>
+            </div>
+
+            <!-- Step 1 -->
+            <div id="step-1" class="step-panel space-y-4">
+                <div>
+                    <p class="text-xs uppercase tracking-widest text-gold-400 font-semibold">Passo 01</p>
+                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-white mt-1">Seleziona la tipologia di mezzo</h2>
+                    <p class="text-sm text-gray-300 mt-1">Scegli la taglia dell'auto oppure seleziona Trattori &amp; Mezzi Agricoli.</p>
+                </div>
+                <div id="car-options" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Step 2 -->
+            <div id="step-2" class="step-panel hidden space-y-4">
+                <div>
+                    <p class="text-xs uppercase tracking-widest text-gold-400 font-semibold">Passo 02</p>
+                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-white mt-1">Lucidatura carrozzeria</h2>
+                    <p class="text-sm text-gray-300 mt-1">Ripristina brillantezza e profondità del colore.</p>
+                </div>
+                <div id="polish-options" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Step 3 -->
+            <div id="step-3" class="step-panel hidden space-y-4">
+                <div>
+                    <p class="text-xs uppercase tracking-widest text-gold-400 font-semibold">Passo 03</p>
+                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-white mt-1">Protezione esterna</h2>
+                    <p class="text-sm text-gray-300 mt-1">Difendi la vernice da agenti atmosferici e sporco.</p>
+                </div>
+                <div id="protection-options" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Step 4 -->
+            <div id="step-4" class="step-panel hidden space-y-4">
+                <div>
+                    <p class="text-xs uppercase tracking-widest text-gold-400 font-semibold">Passo 04</p>
+                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-white mt-1">Pulizia &amp; igienizzazione interni</h2>
+                    <p class="text-sm text-gray-300 mt-1">Abitacolo o cabina trattore curati nel dettaglio.</p>
+                </div>
+                <div id="interior-options" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Step 5 -->
+            <div id="step-5" class="step-panel hidden space-y-4">
+                <div>
+                    <p class="text-xs uppercase tracking-widest text-gold-400 font-semibold">Passo 05</p>
+                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-white mt-1">Trattamenti extra &amp; personalizzazioni</h2>
+                    <p class="text-sm text-gray-300 mt-1">Aggiungi eventuali lavorazioni dedicate.</p>
+                </div>
+                <div id="extras-options" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+            </div>
+
+            <!-- Step 6 -->
+            <div id="step-6" class="step-panel hidden space-y-5">
+                <div>
+                    <p class="text-xs uppercase tracking-widest text-gold-400 font-semibold">Passo 06</p>
+                    <h2 class="text-2xl sm:text-3xl font-serif font-bold text-white mt-1">Dati per il preventivo</h2>
+                    <p class="text-sm text-gray-300 mt-1">Completa i campi e invia la richiesta su WhatsApp.</p>
+                </div>
+                <div class="bg-forest-900/80 border border-white/10 rounded-3xl p-6 space-y-4">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs text-gray-300 mb-1">Nome e Cognome</label>
+                            <input id="client-name" type="text" placeholder="Es. Marco Rossi"
+                                   class="w-full rounded-xl bg-forest-950 border border-white/15 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500">
+                        </div>
+                        <div>
+                            <label class="block text-xs text-gray-300 mb-1">Modello / Anno mezzo</label>
+                            <input id="client-model" type="text" placeholder="Es. Golf 8 o Fendt 720"
+                                   class="w-full rounded-xl bg-forest-950 border border-white/15 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-300 mb-1">Comune / Servizio a domicilio</label>
+                        <input id="client-location" type="text" placeholder="Es. Moglia (MN) — cortile privato"
+                               class="w-full rounded-xl bg-forest-950 border border-white/15 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs text-gray-300 mb-1">Note aggiuntive</label>
+                        <textarea id="client-notes" rows="3" placeholder="Segnala macchie particolari, peli animali, graffi o richieste..."
+                                  class="w-full rounded-xl bg-forest-950 border border-white/15 px-4 py-2.5 text-sm text-white focus:outline-none focus:border-gold-500"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigazione Inferiore -->
+            <div class="flex items-center justify-between gap-4 pt-2">
+                <button type="button" onclick="prevStep()" id="btn-bottom-back"
+                        class="px-5 py-3 rounded-2xl border border-white/15 text-sm text-gray-200 hover:border-gold-500/50 transition disabled:opacity-30 disabled:pointer-events-none">
+                    ← Indietro
+                </button>
+                <button type="button" onclick="nextStep()" id="btn-bottom-next"
+                        class="px-6 py-3 rounded-2xl bg-gold-500 hover:bg-gold-400 text-forest-950 font-semibold text-sm transition">
+                    Continua →
+                </button>
+            </div>
+        </section>
+
+        <!-- Colonna Riepilogo -->
+        <aside class="lg:col-span-4 lg:sticky lg:top-24 bg-forest-900/85 border border-gold-500/30 rounded-3xl p-6 space-y-5 shadow-2xl">
+            <div class="flex items-center justify-between border-b border-white/10 pb-4">
+                <div>
+                    <p class="text-xs uppercase tracking-wider text-gold-400">Riepilogo Live</p>
+                    <h3 class="text-xl font-serif font-bold text-white">Il tuo preventivo</h3>
+                </div>
+                <span id="summary-badge" class="px-2.5 py-1 rounded-full text-[11px] bg-gold-500/15 text-gold-300 border border-gold-500/30">
+                    Bozza
+                </span>
+            </div>
+
+            <div id="summary-items" class="space-y-2.5 text-sm"></div>
+
+            <div class="border-t border-white/10 pt-4 flex items-baseline justify-between">
+                <span class="text-sm text-gray-300">Totale stimato</span>
+                <span id="summary-total" class="text-2xl font-serif font-bold text-gold-400">0 €</span>
+            </div>
+
+            <div class="space-y-2.5">
+                <a id="whatsapp-link" href="#" target="_blank" rel="noopener noreferrer"
+                   class="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-2xl bg-gold-500 hover:bg-gold-400 text-forest-950 font-semibold text-sm transition">
+                    Invia preventivo su WhatsApp
+                </a>
+                <button type="button" onclick="copyQuoteText()"
+                        class="w-full px-4 py-2.5 rounded-2xl border border-white/15 hover:border-gold-500/40 text-xs text-gray-200 transition">
+                    Copia testo preventivo
+                </button>
+                <p id="copy-feedback" class="text-xs text-gold-300 text-center hidden">Preventivo copiato negli appunti.</p>
+            </div>
+        </aside>
+    </main>
+
+    <script>
+        const WHATSAPP_NUMBER = '393402406415';
+
+        const carTypes = [
+            { id: 'S', name: 'Auto Piccola (S)', desc: 'Fiat 500, Mini, Panda, Yaris', extMult: 1.0, intAdd: 0, icon: '🚗', quoteOnly: false },
+            { id: 'M', name: 'Auto Media (M)', desc: 'VW Golf, Audi A3, Classe A', extMult: 1.15, intAdd: 15, icon: '🚙', quoteOnly: false },
+            { id: 'L', name: 'SUV / SW (L)', desc: 'Tiguan, BMW X3, Station Wagon', extMult: 1.30, intAdd: 30, icon: '🚘', quoteOnly: false },
+            { id: 'XL', name: 'SUV Extra / Van (XL)', desc: 'Q7, Range Rover, Classe V', extMult: 1.45, intAdd: 50, icon: '🚐', quoteOnly: false },
+            { id: 'TRACTOR', name: 'Trattori & Mezzi Agricoli', desc: 'Cabine, polvere, fango e igienizzazione profonda.', extMult: 0, intAdd: 0, icon: '🚜', quoteOnly: true, featured: true }
+        ];
+
+        const polishOptions = [
+            { id: 'none', name: 'Nessuna Lucidatura', desc: 'Salta la correzione vernice.', basePrice: 0, isZero: true },
+            { id: 'one-step', name: 'Lucidatura One-Step', desc: 'Rimuove swirl leggeri e ravviva il colore.', basePrice: 270 },
+            { id: 'multi-step', name: 'Correzione Multi-Step', desc: 'Rimozione difetti marcati e finitura a specchio.', basePrice: 430 }
+        ];
+
+        const protectionOptions = [
+            { id: 'none', name: 'Nessuna Protezione', desc: 'Nessun sigillante o cera extra.', basePrice: 0, isZero: true },
+            { id: 'wax', name: 'Sigillante (durata circa 5 mesi)', desc: 'Protezione idrofobica e brillantezza duratura per circa 5 mesi.', basePrice: 70 },
+            { id: 'ceramic', name: 'Coating Ceramico (durata da 1 a 3 anni)', desc: 'Idrofobicità duratura da 1 a 3 anni e brillantezza.', basePrice: 220 },
+            { id: 'ppf-partial', name: 'Pellicola PPF (Parti Selezionate)', desc: 'Protezione trasparente anti-scheggiatura su zone critiche (frontale, fari, specchietti).', basePrice: 0, quoteOnly: true }
+        ];
+
+        const interiorOptions = [
+            { id: 'none', name: 'Nessuna Pulizia', desc: 'Nessun intervento interno.', basePrice: 0, isZero: true },
+            { id: 'base', name: 'Base (Mantenimento)', desc: 'Aspirazione, superfici e vetri interni.', basePrice: 70, tractorPrice: 120 },
+            { id: 'medium', name: 'Sporco Medio', desc: 'Iniezione/estrazione tessuti e dettagli.', basePrice: 140, tractorQuote: true },
+            { id: 'heavy', name: 'Sporco Grave', desc: 'Igienizzazione profonda e macchie ostinate.', basePrice: 220, tractorQuote: true }
+        ];
+
+        const extrasOptions = [
+            { id: 'headlights-ppf', name: 'Ripristino & Protezione PPF Fari', desc: 'Lucidatura fari con protezione PPF.', price: 120, tractorOnly: true },
+            { id: 'tractor-wrap', name: 'Wrapping Elementi Trattore', desc: 'Personalizzazione superfici dedicate.', price: 0, quoteOnly: true, tractorOnly: true },
+            { id: 'ozone', name: "Igienizzazione all'Ozono", desc: 'Sanificazione abitacolo e condotti.', price: 50 },
+            { id: 'fabric', name: 'Sedili in tessuto', desc: 'Lavaggio a iniezione/estrazione.', price: 40, carOnly: true },
+            { id: 'leather', name: 'Trattamento pelle', desc: 'Detersione neutra e nutrimento.', price: 35, carOnly: true },
+            { id: 'pet-hair', name: 'Rimozione peli animali', desc: 'Trattamento approfondito fibre.', price: 20, carOnly: true }
+        ];
+
+        const state = {
+            currentStep: 1,
+            car: carTypes[0],
+            polish: polishOptions[0],
+            protection: protectionOptions[0],
+            interior: interiorOptions[0],
+            extras: []
+        };
+
+        function isTractor() {
+            return state.car && state.car.id === 'TRACTOR';
+        }
+
+        function getExtPrice(basePrice) {
+            if (!basePrice) return 0;
+            const mult = state.car ? (state.car.extMult || 1) : 1;
+            return Math.round(basePrice * mult);
+        }
+
+        function getInteriorPrice(option) {
+            if (!option || option.isZero || option.basePrice === 0) return 0;
+            if (isTractor()) {
+                if (typeof option.tractorPrice === 'number') return option.tractorPrice;
+                return null;
+            }
+            const add = state.car ? (state.car.intAdd || 0) : 0;
+            return option.basePrice + add;
+        }
+
+        function selectCar(id) {
+            const found = carTypes.find(c => c.id === id);
+            if (!found) return;
+            state.car = found;
+            if (isTractor()) {
+                state.polish = polishOptions[0];
+                state.protection = protectionOptions[0];
+                if (state.interior && state.interior.isZero) {
+                    state.interior = interiorOptions[1];
+                }
+                state.extras = state.extras.filter(e => !e.carOnly);
+            } else {
+                state.extras = state.extras.filter(e => !e.tractorOnly);
+            }
+            renderAllOptions();
+            updateSummaryUI();
+        }
+
+        function selectOption(field, id) {
+            const map = { polish: polishOptions, protection: protectionOptions, interior: interiorOptions };
+            const found = (map[field] || []).find(o => o.id === id);
+            if (!found) return;
+            state[field] = found;
+            renderAllOptions();
+            updateSummaryUI();
+        }
+
+        function toggleExtra(id) {
+            const found = extrasOptions.find(e => e.id === id);
+            if (!found) return;
+            const idx = state.extras.findIndex(e => e.id === id);
+            if (idx >= 0) {
+                state.extras.splice(idx, 1);
+            } else {
+                state.extras.push(found);
+            }
+            renderAllOptions();
+            updateSummaryUI();
+        }
+
+        function renderAllOptions() {
+            document.getElementById('car-options').innerHTML = carTypes.map(car => {
+                const selected = state.car && state.car.id === car.id;
+                return `
+                    <button type="button" onclick="selectCar('${car.id}')"
+                            class="text-left p-5 rounded-2xl border transition ${selected ? 'gold-border-selected' : 'border-white/10 bg-forest-900/60 hover:border-gold-500/40'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-2xl">${car.icon}</span>
+                            ${car.featured ? '<span class="text-[11px] px-2.5 py-0.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-500/40">Novità · Su misura</span>' : ''}
+                        </div>
+                        <h3 class="text-base font-semibold text-white mt-3">${car.name}</h3>
+                        <p class="text-xs text-gray-400 mt-1">${car.desc}</p>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('polish-options').innerHTML = polishOptions.map(opt => {
+                const selected = state.polish && state.polish.id === opt.id;
+                return `
+                    <button type="button" onclick="selectOption('polish', '${opt.id}')"
+                            class="text-left p-5 rounded-2xl border transition ${selected ? 'gold-border-selected' : 'border-white/10 bg-forest-900/60 hover:border-gold-500/40'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-base font-semibold text-white">${opt.name}</h3>
+                            ${selected ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-500/40">Selezionato</span>' : ''}
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">${opt.desc}</p>
+                    </button>
+                `;
+            }).join('');
+
+            document.getElementById('protection-options').innerHTML = protectionOptions.map(opt => {
+                const selected = state.protection && state.protection.id === opt.id;
+                return `
+                    <button type="button" onclick="selectOption('protection', '${opt.id}')"
+                            class="text-left p-5 rounded-2xl border transition ${selected ? 'gold-border-selected' : 'border-white/10 bg-forest-900/60 hover:border-gold-500/40'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-base font-semibold text-white">${opt.name}</h3>
+                            ${selected ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-500/40">Selezionato</span>' : ''}
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">${opt.desc}</p>
+                    </button>
+                `;
+            }).join('');
+
+            const visibleInterior = isTractor()
+                ? interiorOptions.filter(o => !o.isZero)
+                : interiorOptions;
+
+            document.getElementById('interior-options').innerHTML = visibleInterior.map(opt => {
+                const selected = state.interior && state.interior.id === opt.id;
+                return `
+                    <button type="button" onclick="selectOption('interior', '${opt.id}')"
+                            class="text-left p-5 rounded-2xl border transition ${selected ? 'gold-border-selected' : 'border-white/10 bg-forest-900/60 hover:border-gold-500/40'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-base font-semibold text-white">${opt.name}</h3>
+                            ${selected ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-500/40">Selezionato</span>' : ''}
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">${opt.desc}</p>
+                    </button>
+                `;
+            }).join('');
+
+            const visibleExtras = extrasOptions.filter(e => isTractor() ? !e.carOnly : !e.tractorOnly);
+            document.getElementById('extras-options').innerHTML = visibleExtras.map(extra => {
+                const selected = state.extras.some(e => e.id === extra.id);
+                return `
+                    <button type="button" onclick="toggleExtra('${extra.id}')"
+                            class="text-left p-5 rounded-2xl border transition ${selected ? 'gold-border-selected' : 'border-white/10 bg-forest-900/60 hover:border-gold-500/40'}">
+                        <div class="flex items-center justify-between gap-2">
+                            <h3 class="text-base font-semibold text-white">${extra.name}</h3>
+                            ${selected ? '<span class="text-[11px] px-2 py-0.5 rounded-full bg-gold-500/20 text-gold-300 border border-gold-500/40">Aggiunto</span>' : ''}
+                        </div>
+                        <p class="text-xs text-gray-400 mt-1">${extra.desc}</p>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function goToStep(step) {
+            state.currentStep = Math.max(1, Math.min(6, step));
+            document.querySelectorAll('.step-panel').forEach((el, idx) => {
+                el.classList.toggle('hidden', idx + 1 !== state.currentStep);
+            });
+
+            const titles = [
+                'Tipo Mezzo',
+                'Lucidatura',
+                'Protezione',
+                'Interni',
+                'Extra',
+                'Preventivo'
+            ];
+            document.getElementById('step-indicator').textContent = `Step ${state.currentStep} di 6 — ${titles[state.currentStep - 1]}`;
+
+            const pct = Math.round((state.currentStep / 6) * 100);
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+            document.getElementById('progress-percent').textContent = `${pct}%`;
+
+            const isFirst = state.currentStep === 1;
+            const isLast = state.currentStep === 6;
+            document.getElementById('btn-top-back').disabled = isFirst;
+            document.getElementById('btn-bottom-back').disabled = isFirst;
+            document.getElementById('btn-bottom-next').textContent = isLast ? 'Invia su WhatsApp' : 'Continua →';
+            updateSummaryUI();
+        }
+
+        function nextStep() {
+            if (state.currentStep === 6) {
+                const link = document.getElementById('whatsapp-link');
+                if (link && link.href) window.open(link.href, '_blank', 'noopener,noreferrer');
+                return;
+            }
+            if (isTractor() && state.currentStep === 1) {
+                goToStep(4);
+                return;
+            }
+            goToStep(state.currentStep + 1);
+        }
+
+        function prevStep() {
+            if (isTractor() && state.currentStep === 4) {
+                goToStep(1);
+                return;
+            }
+            goToStep(state.currentStep - 1);
+        }
+
+        function resetConfig() {
+            state.car = carTypes[0];
+            state.polish = polishOptions[0];
+            state.protection = protectionOptions[0];
+            state.interior = interiorOptions[0];
+            state.extras = [];
+            renderAllOptions();
+            goToStep(1);
+        }
+
+        function calculateTotal() {
+            let total = 0;
+            let hasQuoteOnly = false;
+
+            if (!isTractor()) {
+                if (state.polish && !state.polish.isZero) total += getExtPrice(state.polish.basePrice);
+                if (state.protection && !state.protection.isZero) total += getExtPrice(state.protection.basePrice);
+            }
+
+            const intPrice = getInteriorPrice(state.interior);
+            if (intPrice === null) {
+                hasQuoteOnly = true;
+            } else {
+                total += intPrice;
+            }
+
+            state.extras.forEach(e => {
+                if (e.quoteOnly) hasQuoteOnly = true;
+                else total += (e.price || 0);
+            });
+
+            return { total, hasQuoteOnly };
+        }
+
+        function buildQuoteMessage() {
+            const name = document.getElementById('client-name')?.value.trim() || 'Non indicato';
+            const model = document.getElementById('client-model')?.value.trim() || 'Non indicato';
+            const loc = document.getElementById('client-location')?.value.trim() || 'Non indicato';
+            const notes = document.getElementById('client-notes')?.value.trim() || '-';
+
+            const extrasText = state.extras.length
+                ? state.extras.map(e => e.name).join(', ')
+                : 'Nessuno';
+
+            return [
+                'Ciao G.V. Detailing, vorrei richiedere una valutazione personalizzata:',
+                `• Mezzo: ${state.car.name} (${model})`,
+                ...(isTractor() ? [] : [
+                    `• Lucidatura: ${state.polish.name}`,
+                    `• Protezione: ${state.protection.name}`
+                ]),
+                `• Interni: ${state.interior.name}`,
+                `• Extra: ${extrasText}`,
+                `• Cliente: ${name} — ${loc}`,
+                `• Note: ${notes}`,
+                '',
+                'Allego 3-4 foto del mezzo per la valutazione.'
+            ].join('\n');
+        }
+
+        function updateSummaryUI() {
+            const rows = [
+                `<div class="flex justify-between gap-2"><span class="text-gray-400">Mezzo</span><span class="text-white font-medium text-right">${state.car.name}</span></div>`
+            ];
+
+            if (!isTractor()) {
+                rows.push(`<div class="flex justify-between gap-2"><span class="text-gray-400">Lucidatura</span><span class="text-white text-right">${state.polish.name}</span></div>`);
+                rows.push(`<div class="flex justify-between gap-2"><span class="text-gray-400">Protezione</span><span class="text-white text-right">${state.protection.name}</span></div>`);
+            }
+
+            rows.push(`<div class="flex justify-between gap-2"><span class="text-gray-400">Interni</span><span class="text-white text-right">${state.interior.name}</span></div>`);
+
+            if (state.extras.length > 0) {
+                rows.push(`<div class="flex justify-between gap-2"><span class="text-gray-400">Extra</span><span class="text-gold-300 text-right">${state.extras.map(e => e.name).join(', ')}</span></div>`);
+            }
+
+            document.getElementById('summary-items').innerHTML = rows.join('');
+
+            document.getElementById('summary-total').textContent = 'Su valutazione';
+            document.getElementById('summary-badge').textContent = isTractor() ? 'Area Trattori' : 'Auto';
+
+            const msg = encodeURIComponent(buildQuoteMessage());
+            document.getElementById('whatsapp-link').href = `https://wa.me/${WHATSAPP_NUMBER}?text=${msg}`;
+        }
+
+        function copyQuoteText() {
+            const text = buildQuoteMessage();
+            const feedback = document.getElementById('copy-feedback');
+            const showFeedback = () => {
+                if (!feedback) return;
+                feedback.classList.remove('hidden');
+                setTimeout(() => feedback.classList.add('hidden'), 2500);
+            };
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+                navigator.clipboard.writeText(text).then(showFeedback).catch(() => fallbackCopy(text, showFeedback));
+            } else {
+                fallbackCopy(text, showFeedback);
+            }
+        }
+
+        function fallbackCopy(text, cb) {
+            const ta = document.createElement('textarea');
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); } catch (e) {}
+            document.body.removeChild(ta);
+            cb();
+        }
+
+        ['client-name', 'client-model', 'client-location', 'client-notes'].forEach(id => {
+            document.addEventListener('input', e => {
+                if (e.target && e.target.id === id) updateSummaryUI();
+            });
+        });
+
+        document.addEventListener('DOMContentLoaded', () => {
+            renderAllOptions();
+            updateSummaryUI();
+            goToStep(1);
+        });
+    </script>
+</body>
+</html>
